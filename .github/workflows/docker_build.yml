@@ -28,4 +28,4 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/student-task-tracker:latest
+          tags: ${{ secrets.DOCKER_USERNAME }}/student-task-tracker:latest
