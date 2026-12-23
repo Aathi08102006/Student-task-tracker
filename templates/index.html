@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Task Tracker</title>
+</head>
+
+<body>
+
+    <h1>Student Task Tracker</h1>
+
+    <h2>Add New Task</h2>
+
+    <form action="/add" method="POST">
+
+        <label>Task Title:</label>
+        <br>
+
+        <input type="text"
+               name="title"
+               placeholder="Enter task title"
+               required>
+
+        <br><br>
+
+        <label>Description:</label>
+        <br>
+
+        <textarea name="description"
+                  placeholder="Enter task description"></textarea>
+
+        <br><br>
+
+        <button type="submit">Add Task</button>
+
+    </form>
+
+    <hr>
+
+    <h2>My Tasks</h2>
+
+    {% for task in tasks %}
+
+        <div>
+
+            <h3>{{ task['title'] }}</h3>
+
+            <p>{{ task['description'] }}</p>
+
+            <p>Status: {{ task['status'] }}</p>
+
+            {% if task['status'] == 'Pending' %}
+
+                <form action="/complete/{{ task['id'] }}"
+                      method="POST">
+
+                    <button type="submit">
+                        Mark as Complete
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p>Task Completed!</p>
+
+            {% endif %}
+
+            <form action="/delete/{{ task['id'] }}"
+                  method="POST">
+
+                <button type="submit">
+                    Delete Task
+                </button>
+
+            </form>
+
+        </div>
+
+        <hr>
+
+    {% else %}
+
+        <p>No tasks available. Add your first task!</p>
+
+    {% endfor %}
+
+</body>
+
+</html>
