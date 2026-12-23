@@ -1,19 +1,45 @@
-import streamlit as st
+
 import sqlite3
+import os
+import streamlit as st
 
-# Page configuration
-st.set_page_config(
-    page_title="Student Task Tracker",
-    page_icon="📚",
-    layout="wide"
-)
+# --------------------------------
+# DATABASE CONNECTION
+# --------------------------------
 
-# Database connection
+DB_PATH = os.path.join(os.path.dirname(__file__), "tasks.db")
+
+
 def get_connection():
-    return sqlite3.connect("tasks.db")
+    return sqlite3.connect(DB_PATH)
 
 
-# Get all tasks
+# --------------------------------
+# CREATE DATABASE TABLE
+# --------------------------------
+
+def create_table():
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            description TEXT,
+            status TEXT DEFAULT 'Pending'
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+# --------------------------------
+# GET ALL TASKS
+# --------------------------------
+
 def get_tasks():
 
     connection = get_connection()
@@ -28,7 +54,10 @@ def get_tasks():
     return tasks
 
 
-# Add task
+# --------------------------------
+# ADD TASK
+# --------------------------------
+
 def add_task(title, description):
 
     connection = get_connection()
@@ -43,7 +72,10 @@ def add_task(title, description):
     connection.close()
 
 
-# Mark task completed
+# --------------------------------
+# MARK TASK COMPLETED
+# --------------------------------
+
 def complete_task(task_id):
 
     connection = get_connection()
@@ -58,7 +90,10 @@ def complete_task(task_id):
     connection.close()
 
 
-# Delete task
+# --------------------------------
+# DELETE TASK
+# --------------------------------
+
 def delete_task(task_id):
 
     connection = get_connection()
@@ -73,9 +108,24 @@ def delete_task(task_id):
     connection.close()
 
 
-# -------------------------------
+# Create table BEFORE fetching tasks
+create_table()
+
+
+# --------------------------------
+# PAGE CONFIGURATION
+# --------------------------------
+
+st.set_page_config(
+    page_title="Student Task Tracker",
+    page_icon="📚",
+    layout="wide"
+)
+
+
+# --------------------------------
 # SIDEBAR
-# -------------------------------
+# --------------------------------
 
 st.sidebar.title("📚 Task Tracker")
 
@@ -87,9 +137,9 @@ page = st.sidebar.radio(
 )
 
 
-# -------------------------------
+# --------------------------------
 # DASHBOARD
-# -------------------------------
+# --------------------------------
 
 tasks = get_tasks()
 
@@ -133,9 +183,9 @@ if page == "Dashboard":
         st.info("No tasks available. Start by adding a task!")
 
 
-# -------------------------------
+# --------------------------------
 # ALL TASKS
-# -------------------------------
+# --------------------------------
 
 elif page == "All Tasks":
 
@@ -161,22 +211,28 @@ elif page == "All Tasks":
 
                 if status == "Pending":
 
-                    if col1.button("Mark Complete", key=f"complete_{task_id}"):
+                    if col1.button(
+                        "Mark Complete",
+                        key=f"complete_{task_id}"
+                    ):
 
                         complete_task(task_id)
 
                         st.rerun()
 
-                if col2.button("Delete", key=f"delete_{task_id}"):
+                if col2.button(
+                    "Delete",
+                    key=f"delete_{task_id}"
+                ):
 
                     delete_task(task_id)
 
                     st.rerun()
 
 
-# -------------------------------
+# --------------------------------
 # ADD TASK
-# -------------------------------
+# --------------------------------
 
 elif page == "Add Task":
 
